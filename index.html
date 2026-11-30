@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://hcaptcha.com https://*.hcaptcha.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in https://hcaptcha.com https://*.hcaptcha.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="theme-color" content="#04201a">
 <title>ذكّرني</title>
 <meta name="description" content="أنشئ رابطك الخاص واستقبل رسائل مجهولة">
@@ -102,7 +102,6 @@ button.red{background:#c0392b;color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);padding:12px 22px;border-radius:30px;font-weight:700;z-index:50}
-.hc{display:flex;justify-content:center;margin:8px 0;min-height:78px}
 footer{text-align:center;color:var(--mut);font-size:14px;margin-top:36px;padding:26px 14px 10px;border-top:1px solid var(--line);position:relative}
 footer::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:64px;height:2px;background:var(--gold);border-radius:2px}
 footer b{color:var(--gold)}
@@ -182,7 +181,7 @@ a{color:inherit;text-decoration:none}
 .lrow span{flex:1}.lrow b{display:block}.lrow small{color:var(--mut)}.lrow .chev{width:18px;height:18px;color:var(--mut)}
 .acc summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--gold);list-style:none;font-size:18px}
 .acc summary::-webkit-details-marker{display:none}.acc summary:after{content:"+";margin-right:auto;font-size:24px}.acc[open] summary:after{content:"−"}
-.acc .accb{margin-top:12px}.acc .tipc{padding:10px 0;border-bottom:1px dashed var(--line)}.acc .tipc:last-child{border:0}
+.acc .accb{margin-top:12px}.acc:not([open]) .accb{display:none}.acc .tipc{padding:10px 0;border-bottom:1px dashed var(--line)}.acc .tipc:last-child{border:0}
 .acc .accb p{line-height:2}
 .shr{display:flex;gap:8px;margin-top:8px}
 .shb{flex:1;display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;font-weight:700;font-size:15px;background:var(--gold);color:var(--ink);border:0;margin:0;cursor:pointer;font-family:inherit;padding:0}
@@ -249,7 +248,6 @@ input,textarea,select{background:var(--field);color:var(--txt)}
 // ====== بيانات المشروع ======
 const SUPABASE_URL = "https://pkyqkzqkxfcytvtsygse.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZIeFUW3JFOEHV7-wImxM1Q_g5JM4wHZ";
-const HC_KEY = "94766dfe-902c-4f4a-ac04-6f36f8b0719e";
 // =============================
 const db = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const app = document.getElementById("app");
@@ -258,7 +256,7 @@ const $ = id => document.getElementById(id);
 const mk = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const go = q => { location.href = location.pathname + q; };
-let chan = null, reload = null, ANN = null, SET = {}, hcId = null;
+let chan = null, reload = null, ANN = null, SET = {};
 const I = {
   chat:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
   lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -297,7 +295,7 @@ const N = () => SET.site_name || "ذكّرني";
 const T = (k, d) => SET[k] || d;
 const on = k => SET[k] !== "0";
 const MAXLEN = () => Math.min(1000, Number(SET.max_msg_len) || 1000);
-const el = h => { reload = null; hcId = null; app.innerHTML = h; window.scrollTo(0,0); const b = $("home"); if(b) b.onclick = () => go(""); };
+const el = h => { reload = null; app.innerHTML = h; window.scrollTo(0,0); const b = $("home"); if(b) b.onclick = () => go(""); };
 const say = (id, t, good) => { const n = $(id); if(n){ n.textContent = t; n.classList.toggle("good", !!good); } };
 const HOME = `<button class="ghost sbtn" id="home" style="margin:10px 0 0">الصفحة الرئيسية</button>`;
 const NAME_RE = /^[\u0621-\u064A\u0660-\u0669a-z0-9_]+(?: [\u0621-\u064A\u0660-\u0669a-z0-9_]+)*$/;
@@ -310,7 +308,6 @@ const slugOk = s => /^[a-z0-9_]{3,25}$/.test(s) && !RESERVED.includes(s);
 const linkOf = s => location.origin + location.pathname + "?u=" + s;
 const ERR = [
   ["invalid login","البريد الإلكتروني أو كلمة المرور غير صحيحة"],
-  ["captcha","فشل التحقق، أعد المحاولة"],
   ["already registered","هذا البريد الإلكتروني مسجّل مسبقًا"],
   ["at least","كلمة المرور قصيرة جدًا"],
   ["not confirmed","لم يتم تأكيد بريدك الإلكتروني بعد"],
@@ -327,7 +324,7 @@ const darken = h => { const n = parseInt(h.slice(1), 16); const f = v => Math.ma
 
 const LS = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 function setFooter(){
-  $("ft").innerHTML = ZK + `<nav class="fnav"><a href="?about">عن الموقع</a><a href="?guide">الإرشادات</a><a href="?suggest">اقترح فكرة</a></nav><div class="fcopy"><div class="yr">© 2026 <b>${esc(N())}</b><span class="sep"></span>جميع الحقوق محفوظة</div></div><div class="fdev"><span>تطوير</span><a class="dev" href="${FB}" target="_blank" rel="noopener noreferrer">${esc(T("footer_dev","FakhamaDev"))}</a></div>`;
+  $("ft").innerHTML = ZK + `<nav class="fnav"><a href="?about">عن الموقع</a><a href="?guide">الإرشادات</a><a href="?suggest">اقترح فكرة</a></nav><div class="fcopy"><div class="yr">© 2026 <b>${esc(N())}</b><span class="sep"></span>جميع الحقوق محفوظة</div></div><div class="fdev"><span>تطوير</span><a class="dev" href="https://fakhamadev.github.io" target="_blank" rel="noopener noreferrer">${esc(T("footer_dev","FakhamaDev"))}</a></div>`;
 }
 function applySettings(){
   const root = document.documentElement.style;
@@ -385,22 +382,6 @@ function bannedPage(){
 function maintPage(){
   el(`<div class="hero"><div class="logo">${ic("chat")}</div><h1 class="brand">${esc(N())}</h1><p class="sub">${esc(T("maintenance_text","الموقع في صيانة قصيرة، سنعود قريبًا."))}</p></div>`);
 }
-// ===== التحقق (hCaptcha) =====
-function mountCaptcha(){
-  const box = $("hc"); if(!box) return;
-  if(!window.__hcload){
-    window.__hcload = 1;
-    const sc = document.createElement("script"); sc.src = "https://js.hcaptcha.com/1/api.js?render=explicit"; sc.async = true; sc.defer = true; document.head.appendChild(sc);
-  }
-  let tries = 0;
-  const t = setInterval(() => {
-    if(window.hcaptcha){ clearInterval(t); try{ hcId = hcaptcha.render(box, { sitekey: HC_KEY, theme: "dark" }); }catch(e){ say("note","تعذّر عرض مربع التحقق، حدّث الصفحة وحاول مجددًا."); } }
-    else if(++tries > 40){ clearInterval(t); say("note","تعذّر تحميل مربع التحقق، جرّب شبكة أخرى."); }
-  }, 250);
-}
-const hcToken = () => (window.hcaptcha && hcId !== null) ? hcaptcha.getResponse(hcId) : "";
-const hcReset = () => { if(window.hcaptcha && hcId !== null) hcaptcha.reset(hcId); };
-
 function routeOf(){
   for(const k of ["admin","profile","login","signup","featured","about","guide","tips","safety","respect","suggest","p","privacy"]) if(params.has(k)) return k;
   return params.get("u") ? "send" : "home";
@@ -626,16 +607,18 @@ function authPage(mode, notice){
   el(`${HOME}<div class="hero" style="padding:12px 0 4px"><div class="logo">${ic("chat")}</div><h1 class="brand" style="font-size:clamp(36px,10vw,46px)">${esc(N())}</h1></div>
   <div class="glass sm"><h2>${su ? "أنشئ حسابك" : "أهلًا بعودتك"}</h2>${notice ? `<div class="warn">${esc(notice)}</div>` : ""}
     ${su ? `<div class="chips" id="gen"><div class="chip" data-g="ذكر">ذكر</div><div class="chip" data-g="أنثى">أنثى</div></div>` : ""}
+    <label class="lbl" for="email">البريد الإلكتروني</label>
     <input id="email" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="email">
-    ${su ? `<input id="username" placeholder="اسمك الذي يظهر لأصدقائك" maxlength="25" autocomplete="off">
+    ${su ? `<label class="lbl" for="username">اسمك الظاهر</label>
+    <input id="username" placeholder="اسمك الذي يظهر لأصدقائك" maxlength="25" autocomplete="off">
+    <label class="lbl" for="slug">رابطك الخاص</label>
     <input id="slug" placeholder="رابطك الخاص (اختياري)" dir="ltr" maxlength="25" autocomplete="off">` : ""}
+    <label class="lbl" for="pass">كلمة المرور</label>
     <input id="pass" type="password" placeholder="${su ? "كلمة المرور (8 أحرف على الأقل)" : "كلمة المرور"}" dir="ltr" autocomplete="${su ? "new-password" : "current-password"}">
     ${su ? `<p class="mini">احفظ كلمة المرور، فلا يمكن استرجاعها حاليًا.</p>` : ""}
-    <div class="hc" id="hc"></div>
     <button id="act">${su ? "إنشاء الحساب" : "دخول"}</button>
     <button class="ghost" id="sw">${su ? "لدي حساب" : "إنشاء حساب جديد"}</button>
     <div class="note" id="note"></div></div>`);
-  mountCaptcha();
   $("sw").onclick = () => go(su ? "?login" : "?signup");
   let gender = "";
   if(su) $("gen").onclick = e => { const c = e.target.closest(".chip"); if(!c) return; gender = c.dataset.g; [...$("gen").children].forEach(x => x.classList.toggle("on", x === c)); };
@@ -645,13 +628,11 @@ function authPage(mode, notice){
     const email = $("email").value.trim(), pass = $("pass").value;
     say("note","");
     if(!email || !pass) return say("note","أدخل البريد الإلكتروني وكلمة المرور");
-    const token = hcToken();
-    if(!token) return say("note","أكمل مربع التحقق أولًا");
     if(!su){
       $("act").disabled = true;
-      const { data, error } = await db.auth.signInWithPassword({ email, password: pass, options: { captchaToken: token } });
+      const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
       $("act").disabled = false;
-      if(error){ hcReset(); return say("note", arErr(error)); }
+      if(error){ return say("note", arErr(error)); }
       return params.has("admin") ? adminPage() : params.has("profile") ? editPage(data.user) : dashboard(data.user);
     }
     const u = normName($("username").value); let sl = $("slug").value.trim().toLowerCase(); const auto = !sl; if(auto) sl = rnd();
@@ -661,12 +642,12 @@ function authPage(mode, notice){
     if(pass.length < 8) return say("note","كلمة المرور يجب أن تكون 8 أحرف على الأقل");
     $("act").disabled = true;
     const t1 = await db.from("profiles").select("id").eq("username", u).maybeSingle();
-    if(t1.data){ $("act").disabled = false; hcReset(); return say("note","هذا الاسم محجوز، اختر اسمًا آخر"); }
+    if(t1.data){ $("act").disabled = false; return say("note","هذا الاسم محجوز، اختر اسمًا آخر"); }
     let t2 = await db.from("profiles").select("id").eq("slug", sl).maybeSingle();
     for(let i = 0; auto && t2.data && i < 3; i++){ sl = rnd(); t2 = await db.from("profiles").select("id").eq("slug", sl).maybeSingle(); }
-    if(t2.data){ $("act").disabled = false; hcReset(); return say("note","هذا الرابط محجوز، اختر رابطًا آخر"); }
-    const { data, error } = await db.auth.signUp({ email, password: pass, options:{ captchaToken: token, data:{ username: u, slug: sl, gender } } });
-    if(error){ $("act").disabled = false; hcReset(); return say("note", arErr(error)); }
+    if(t2.data){ $("act").disabled = false; return say("note","هذا الرابط محجوز، اختر رابطًا آخر"); }
+    const { data, error } = await db.auth.signUp({ email, password: pass, data:{ username: u, slug: sl, gender } });
+    if(error){ $("act").disabled = false; return say("note", arErr(error)); }
     if(!data.session){ $("act").disabled = false; return say("note","تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.", true); }
     const r = await db.from("profiles").insert({ id: data.user.id, username: u, slug: sl, gender });
     $("act").disabled = false;
